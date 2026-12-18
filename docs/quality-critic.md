@@ -46,6 +46,13 @@ Reviewed artifact: `review_artifacts/<paper_id>/final_review.md`
 
 - Missing required canonical sections.
 - Unsupported factual claims or claims without paper anchors.
+- When included, a feature matrix with approaches as rows, capabilities as
+  columns, and statuses supported by the sources. Check that its interpretation
+  follows from the cells.
+- When included, a workflow diagram that agrees with the method and distinguishes
+  evidence collection from evaluation where that distinction matters.
+- When included, a challenge-to-solution assessment that supports each judgment
+  of fit, soundness, and effectiveness with relevant evidence.
 - Vague weaknesses that are not actionable.
 - Missing or weak rebuttal questions.
 - Reviewer identity leakage or confidential metadata that should not appear in author-facing text.

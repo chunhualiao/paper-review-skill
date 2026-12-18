@@ -7,6 +7,7 @@ import tempfile
 import threading
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -147,6 +148,30 @@ class HtmlExplainServerPersistenceTest(unittest.TestCase):
         self.assertEqual(response.status, 200)
         self.assertEqual(response.headers.get_content_type(), "application/pdf")
         self.assertTrue(body.startswith(b"%PDF-1.4"))
+
+    def test_doc_route_serves_relative_review_figure_as_an_image(self):
+        review = self.root / "paper a" / "paper_a_review_comments.html"
+        figure = review.parent / "figures" / "workflow.png"
+        figure.parent.mkdir(parents=True)
+        png_bytes = b"\x89PNG\r\n\x1a\nfixture"
+        figure.write_bytes(png_bytes)
+        review.write_text('<html><body><img src="figures/workflow.png"></body></html>', encoding="utf-8")
+
+        review_url = f"http://127.0.0.1:{self.httpd.server_port}/doc/paper%20a/{review.name}"
+        with urllib.request.urlopen(review_url, timeout=5) as response:
+            self.assertIn(b'src="figures/workflow.png"', response.read())
+
+        figure_url = urllib.parse.urljoin(review_url, "figures/workflow.png")
+        with urllib.request.urlopen(figure_url, timeout=5) as response:
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.headers.get_content_type(), "image/png")
+            self.assertEqual(response.read(), png_bytes)
+
+        missing_url = urllib.parse.urljoin(review_url, "figures/missing.png")
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(missing_url, timeout=5)
+        with caught.exception as response:
+            self.assertEqual(response.code, 404)
 
     def test_unknown_post_path_returns_404_without_model_call(self):
         calls = []

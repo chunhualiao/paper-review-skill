@@ -28,11 +28,26 @@ venue-specific, example-heavy, or operationally detailed.
 | Venue rules and SC/Linklings form mapping | `docs/sc-review-adapter.md` or a new venue-specific doc linked from it |
 | Citation, novelty, related-work, or venue-policy source tracking | `docs/citation-manifest.md` |
 | Quantitative checking examples and arithmetic conventions | `docs/numerical-consistency-checks.md` |
+| Feature matrices, system diagrams, and solution-level assessment | `docs/review-content.md` |
 | Quality-gate rubric details | `docs/quality-critic.md` |
 | Private eval manifests, benchmark procedure, grading commands | `docs/private-evals.md` and ignored `private_evals/` inputs |
 | Renderer behavior and supported Markdown examples | `docs/markdown-rendering.md` |
 | Contributor workflow, PR mechanics, CI, validation setup | `docs/development-workflow.md`, `CONTRIBUTING.md`, and templates |
 | Troubleshooting for a script or command | the relevant script `--help`, then a focused doc section |
+
+## Confidentiality check before publishing
+
+When a review exposes a gap in the skill, describe the gap in general terms.
+Reproduce it with an independently invented example or test fixture. Changing
+names alone can leave a submission recognizable through its feature
+combinations, methods, results, figures, or wording.
+
+Before pushing or posting publicly, inspect each outgoing commit and the
+proposed issue or pull request text and attachments. Check for paper titles,
+authors, submission IDs, filenames, private paths, screenshots, reviewer
+comments, and unpublished details. If an outgoing commit contains confidential
+material, remove it from the outgoing history before pushing. Keep original
+review artifacts in the private workspace.
 
 ## Test guidance
 

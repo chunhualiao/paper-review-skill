@@ -16,6 +16,11 @@ Supported review Markdown:
 - Ordered and unordered lists, including simple indentation-based nesting.
 - Pipe tables with separator rows and escaped pipe cells such as `A \| B`.
 
+For diagrams, keep figure files beside the generated review under a relative
+path such as `figures/workflow.png`. Render the Markdown and HTML into the same
+directory so the relative link works in both. The live explainer serves PNG,
+JPEG, and WebP images under the preview root using their image content type.
+
 Unsupported or intentionally limited:
 
 - Full CommonMark compliance.

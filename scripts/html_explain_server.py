@@ -26,6 +26,12 @@ PAPER: Path | None = None
 REVIEW_HTML: Path | None = None
 MAX_CONCURRENT_EXPLAIN = int(os.environ.get("HTML_EXPLAIN_MAX_CONCURRENT", "1"))
 REQUEST_LIMIT = BoundedSemaphore(MAX_CONCURRENT_EXPLAIN)
+FIGURE_CONTENT_TYPES = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+}
 
 
 def extract_review_title(path: Path) -> str:
@@ -356,6 +362,12 @@ Single-paper default review: <code>{html.escape(str(REVIEW_HTML or 'not set'))}<
                 return
             if parsed.path.startswith("/doc/"):
                 path = safe_path(parsed.path[len("/doc/"):])
+                if content_type := FIGURE_CONTENT_TYPES.get(path.suffix.lower()):
+                    if not path.is_file():
+                        self._send(404, "not found", "text/plain")
+                        return
+                    self._send_bytes(200, path.read_bytes(), content_type)
+                    return
                 raw = path.read_text(encoding="utf-8", errors="replace")
                 rel_path = path.relative_to(ROOT).as_posix()
                 if 'id="reviewer-follow-ups"' not in raw and "id='reviewer-follow-ups'" not in raw:

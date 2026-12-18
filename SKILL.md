@@ -17,6 +17,7 @@ Use this skill to produce evidence-grounded academic paper reviews with auditabl
 - `docs/citation-manifest.md`: external-source provenance for novelty, related-work, venue-policy, or web-search claims.
 - `docs/numerical-consistency-checks.md`: arithmetic checks, table/figure consistency, statistics, and quantitative criticism notes.
 - `docs/sc-review-adapter.md`: mapping the canonical Markdown review into SC/Linklings review forms.
+- `docs/review-content.md`: feature matrices, system diagrams, per-solution assessment, and targeted revisions to a delivered review.
 - `docs/quality-critic.md`: independent quality-gate format and severity guidance.
 - `docs/regression-checklist.md` and `docs/script-smoke-tests.md`: validation commands before changing skill behavior or renderer output.
 - `docs/batch-processing.md`: optional multi-paper planning and resumability.
@@ -27,6 +28,19 @@ rules, troubleshooting, extended examples, benchmark procedures, and renderer
 details in the supporting docs above, then add only the shortest useful route
 here.
 
+## Review Confidentiality
+
+Treat a submission under review and its review artifacts as confidential.
+Keep manuscripts, OCR, figures, prompts, logs, comments, Q&A, and source paths
+in the private review workspace. Process them only with services permitted by
+the venue and institution for that submission. Use public citations and generic
+topic terms for external searches. Keep unpublished details and the link between
+a public paper and its private review out of those queries.
+
+Keep private previews on loopback. Use independently invented examples and
+test fixtures in public skill changes. Follow the release check in
+`docs/skill-maintenance.md`.
+
 ## Default Runtime Model
 
 Use one authenticated AI interface by default: `codex exec` signed in through the user's OpenAI ChatGPT Pro/Plus/Codex subscription.
@@ -34,7 +48,7 @@ Use one authenticated AI interface by default: `codex exec` signed in through th
 Default model policy:
 
 - Default Codex model: `gpt-5.5`.
-- Default model override: `PAPER_REVIEW_CODEX_MODEL`.
+- Set `PAPER_REVIEW_CODEX_MODEL` in the local runtime environment to select a different Codex model for the skill.
 - Use `scripts/model_policy.py --stage <stage> --field model` and `--field thinking` when launching scripted Codex calls.
 - Every timing entry, evidence manifest, live explainer note, and HTML report must preserve the model and thinking level used.
 - Stage thinking defaults live in `scripts/model_policy.py`; use that script instead of copying the table into prompts.
@@ -161,14 +175,15 @@ Avoid redundant answers. For example, describe the pipeline in `How the Proposed
 Every substantive review must answer these reviewer-facing questions through the canonical sections below:
 
 1. `Summary`: summarize the paper in no more than 100 words.
-2. `Motivation and Positioning`: identify the research problem, why it is important and challenging, why the proposed direction is needed despite existing work, and include a compact comparison table against existing approaches when the paper provides enough evidence.
+2. `Motivation and Positioning`: identify the research problem, why it is important and challenging, why the proposed direction is needed despite existing work, and include a compact comparison table when the paper provides enough evidence. Use a feature matrix with one approach per row, one specific capability per column, and a status in each cell.
 3. `Contributions`: distinguish claimed contributions from what the paper actually demonstrates.
-4. `How the Proposed Approach Works End to End`: explain inputs, assumptions, processing steps, outputs, decision points, and one concrete example when possible.
-5. `Technical Soundness`: evaluate core techniques, method appropriateness, assumptions, complexity, and technical mistakes or concerns.
-6. `Costs vs. Benefits`: explain compute/runtime, engineering/deployment, data/measurement, robustness/reproducibility, and opportunity costs, then judge whether benefits outweigh those costs.
-7. `Evaluation Assessment`: assess fairness versus state of the art, evidence for claims, statistical rigor, and treatment of negative results.
-8. `Writing and Presentation`: judge whether the paper is well-written and easy to follow.
-9. `Overall Assessment`: judge novelty/insight, pros and cons, and whether the paper should be accepted for the target venue.
+4. `How the Proposed Approach Works End to End`: explain inputs, assumptions, processing steps, outputs, decision points, and one concrete example when possible. Include a system diagram when it helps explain a multi-stage method.
+5. `Challenges, Solutions, and Technical Assessment`: for each distinct challenge, identify the proposed solution and assess technical fit, soundness, and demonstrated effectiveness. Add this section when the paper presents identifiable solutions or the reviewer requests it.
+6. `Technical Soundness`: evaluate core techniques, method appropriateness, assumptions, complexity, and technical mistakes or concerns.
+7. `Costs vs. Benefits`: explain compute/runtime, engineering/deployment, data/measurement, robustness/reproducibility, and opportunity costs, then judge whether benefits outweigh those costs.
+8. `Evaluation Assessment`: assess fairness versus state of the art, evidence for claims, statistical rigor, and treatment of negative results.
+9. `Writing and Presentation`: judge whether the paper is well-written and easy to follow.
+10. `Overall Assessment`: judge novelty/insight, pros and cons, and whether the paper should be accepted for the target venue.
 
 The required reviewer question remains: How does the proposed approach work end to end? `How the Proposed Approach Works End to End` is a primary reviewer-comprehension section, not a short summary. In `final_review.md`, this section must normally be a half-page explanation, about 350-500 words or 4-6 substantive paragraphs, unless the venue form imposes a hard limit. It should trace the paper's mechanism from inputs and assumptions through each major algorithmic, system, training/tuning, measurement, or deployment stage to outputs and evaluated claims. Include the main data structures or artifacts, decision points, feedback loops, and runtime/deployment path when present. Close by distinguishing which parts are actually evaluated in the paper from parts that are proposed, assumed, or only lightly demonstrated. If the final venue box must be shorter, preserve the full half-page version in `review_artifacts/<paper_id>/stages/story.md` or another audit artifact and use a compressed version only in the form field.
 
@@ -183,13 +198,16 @@ Use this section order for `final_review.md` unless a venue form imposes differe
 [No more than 100 words.]
 
 ## Motivation and Positioning
-[Problem, importance, challenge, why existing work is insufficient, and a comparison table when evidence supports it.]
+[Problem, importance, challenge, and evidence-based feature matrix showing the gap and the paper's contribution.]
 
 ## Contributions
 [Claimed contributions and demonstrated contributions.]
 
 ## How the Proposed Approach Works End to End
-[Half-page mechanism trace with input, assumptions, steps, outputs, example, evaluation linkage, and caveat.]
+[Half-page mechanism trace with inputs, assumptions, steps, outputs, example, and evaluation linkage. Include a diagram for a multi-stage method when it clarifies the flow.]
+
+## Challenges, Solutions, and Technical Assessment
+[When applicable, pair each challenge with its solution and assess fit, soundness, and demonstrated effectiveness.]
 
 ## Technical Soundness
 [Core techniques, soundness, method fit, assumptions, complexity or practical scaling cost, and technical concerns.]
@@ -232,7 +250,7 @@ If adapting to SC/Linklings, preserve these canonical sections in Markdown and f
 
 ## Interactive HTML Requirement
 
-A delivered review is not complete until the live explainer server is running.
+A delivered review is not complete until the live explainer serves the report. For a background preview that must outlive the current command, use the launch and verification guidance in `docs/preprocessing.md`.
 
 Render HTML from the Markdown source:
 
