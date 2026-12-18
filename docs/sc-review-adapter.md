@@ -92,6 +92,7 @@ Use:
 - `Writing and Presentation`
 - `Minor Issues`
 - important evidence from `How the Proposed Approach Works End to End`
+- the most relevant findings from `Challenges, Solutions, and Technical Assessment` when present
 - important evidence from `Costs vs. Benefits`
 
 This is the place for technical detail, organization comments, reproducibility requests, table/figure issues, and suggested revisions.

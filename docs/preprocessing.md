@@ -247,7 +247,7 @@ Every generated stage, draft, critique, final review, SC draft, quality report, 
 Paper review is interactive. After generating `final_review.md` and rendering HTML, start the explainer server and keep it running:
 
 ```bash
-python3 scripts/html_explain_server.py \
+scripts/start_html_explainer.sh \
   --root /path/to/paper-folder-or-output-root \
   --paper paper.pdf \
   --review-html paper_review_comments.html
@@ -273,6 +273,21 @@ Record the command, URL, backend, status, and timing/event entry in `evidence_ma
 If multiple papers are reviewed within the same folder, use one shared explainer server rooted at the common parent directory, one shared port, and the shared index page as the delivery entry point. In that case, record the shared base URL and the per-paper document path under that base URL rather than assigning a separate port per paper.
 
 The served review page should show one follow-up question workflow, not two competing question boxes. Prefer the `Reviewer Follow-up Q&A` section rendered by `scripts/render_review_html.py`. `scripts/html_explain_server.py` may add a fallback explainer form only when serving an older HTML page that does not already include the canonical follow-up section.
+
+## Keep a Local Preview Running
+
+Check the existing preview URL first. Reuse a healthy server when it serves
+the intended artifacts. If the preview must outlive the agent's command, use a
+background process that survives shell cleanup. Use the host's user-level
+service manager, such as a macOS LaunchAgent, if the execution host reaps
+detached children or the user requests a supervised service. Use the startup
+wrapper with the selected `PAPER_REVIEW_CODEX_MODEL`, and capture stdout and
+stderr in local logs. Keep the bind address on `127.0.0.1`.
+
+After the launching shell exits, make a fresh request to the exact review URL.
+Confirm the expected review title, any linked figure, and one follow-up form.
+Record the verified URL and process or service status in the evidence manifest.
+If the server fails, inspect the logs and port ownership before retrying.
 
 ## Optional Additional PDF-to-Text
 
